@@ -43,7 +43,7 @@ final class CheckAllDomainsDnsCommandSnapshotTest extends IntegrationTestCase
         $em->flush();
         $em->clear();
 
-        $this->runCommand();
+        $this->runDnsCheckCommand();
 
         $snapshotCount = $em->getRepository(DomainHealthSnapshot::class)->count([]);
         self::assertSame(2, $snapshotCount, 'Each monitored domain must produce exactly one snapshot row per run');
@@ -54,13 +54,13 @@ final class CheckAllDomainsDnsCommandSnapshotTest extends IntegrationTestCase
     {
         $em = $this->getService(EntityManagerInterface::class);
 
-        $this->runCommand();
+        $this->runDnsCheckCommand();
 
         $snapshotCount = $em->getRepository(DomainHealthSnapshot::class)->count([]);
         self::assertSame(0, $snapshotCount);
     }
 
-    private function runCommand(): void
+    private function runDnsCheckCommand(): void
     {
         assert(null !== self::$kernel);
         $application = new Application(self::$kernel);

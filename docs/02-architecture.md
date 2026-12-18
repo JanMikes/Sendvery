@@ -8,7 +8,7 @@
 | Layer | Choice | Notes |
 |-------|--------|-------|
 | **Language** | PHP 8.5 | Latest stable (8.5.4). Pipe operator, clone-with, URI parser |
-| **Framework** | Symfony 8.0 | Monolith. Upgrade to 8.1 (May 2026), target 8.4 LTS (Nov 2027) |
+| **Framework** | Symfony 8.2 | Monolith. Target 8.4 LTS (Nov 2027) |
 | **App Server** | FrankenPHP | Worker mode (3x throughput vs PHP-FPM). Built-in Caddy = free HTTPS. No separate Nginx needed |
 | **API** | API Platform | REST/GraphQL for future user-facing API |
 | **Database** | PostgreSQL 16 | Single DB for everything including queues |

@@ -35,7 +35,7 @@ Sendvery is an email health & deliverability micro-SaaS. DMARC report parsing wi
 ## Tech Stack
 
 - **PHP 8.5** (strict_types=1 everywhere)
-- **Symfony 8.0** (upgrade to 8.1 May 2026, target 8.4 LTS Nov 2027)
+- **Symfony 8.2** (8.0 is out of maintenance; target 8.4 LTS Nov 2027)
 - **FrankenPHP** worker mode (built-in Caddy, no separate web server)
 - **PostgreSQL 16** (single DB for app data + Messenger queue transport)
 - **Doctrine ORM** + **DBAL** (ORM for writes, DBAL for reads)

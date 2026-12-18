@@ -19,7 +19,7 @@ Open source (AGPL-3.0). Self-hosted always free.
 
 ## Tech Stack
 
-- PHP 8.5 + Symfony 8.0
+- PHP 8.5 + Symfony 8.2
 - FrankenPHP (built-in Caddy)
 - PostgreSQL 16
 - Tailwind CSS 4 + daisyUI + ApexCharts
