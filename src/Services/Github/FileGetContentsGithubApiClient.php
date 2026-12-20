@@ -4,16 +4,25 @@ declare(strict_types=1);
 
 namespace App\Services\Github;
 
+use Psr\Log\LoggerInterface;
+
 /**
  * Production `GithubApiClient` impl. Uses stock `file_get_contents` against
  * the public REST API — `symfony/http-client` is intentionally not pulled
  * in for a single cron hit. GitHub requires a User-Agent on every request;
  * the in-stream context sets one. Unauthenticated rate limit is 60 req/hr
- * per IP, far above our 4-per-day cron cadence.
+ * per IP, shared with everything else on the server: every refusal is logged
+ * with GitHub's own message, so a failed run says why.
  */
 final readonly class FileGetContentsGithubApiClient implements GithubApiClient
 {
     private const USER_AGENT = 'sendvery-cron/1.0';
+
+    public function __construct(
+        private LoggerInterface $logger,
+        private string $apiUrl = 'https://api.github.com',
+    ) {
+    }
 
     public function fetchRepoStats(string $repo): array|false
     {
@@ -21,7 +30,7 @@ final readonly class FileGetContentsGithubApiClient implements GithubApiClient
             return false;
         }
 
-        $repoMeta = $this->httpGetJson(sprintf('https://api.github.com/repos/%s', $repo));
+        $repoMeta = $this->httpGetJson(sprintf('%s/repos/%s', $this->apiUrl, $repo));
         if (!is_array($repoMeta)) {
             return false;
         }
@@ -34,7 +43,8 @@ final readonly class FileGetContentsGithubApiClient implements GithubApiClient
         }
 
         $branchMeta = $this->httpGetJson(sprintf(
-            'https://api.github.com/repos/%s/branches/%s',
+            '%s/repos/%s/branches/%s',
+            $this->apiUrl,
             $repo,
             rawurlencode($defaultBranch),
         ));
@@ -67,14 +77,19 @@ final readonly class FileGetContentsGithubApiClient implements GithubApiClient
         ]);
 
         $raw = @file_get_contents($url, false, $context);
-        if (false === $raw) {
+        $decoded = false === $raw ? null : json_decode($raw, true);
+
+        // An error answer is JSON too: {"message": "API rate limit exceeded for …"}.
+        if (!is_array($decoded) || isset($decoded['message'])) {
+            $message = $decoded['message'] ?? null;
+            $this->logger->error('GitHub API request failed: {reason}', [
+                'url' => $url,
+                'reason' => is_string($message) ? $message : 'no JSON answer',
+            ]);
+
             return null;
         }
 
-        try {
-            return json_decode($raw, true, flags: \JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            return null;
-        }
+        return $decoded;
     }
 }

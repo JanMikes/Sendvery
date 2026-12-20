@@ -121,7 +121,6 @@
         "src/Services/Dns/RuaMailboxMatcher.php": 1,
         "src/Services/Dns/SocketSmtpProbe.php": 1,
         "src/Services/Dns/SpfChecker.php": 46,
-        "src/Services/Github/FileGetContentsGithubApiClient.php": 38,
         "src/Services/IngestionHealthReader.php": 1,
         "src/Services/IngestionPathResolver.php": 1,
         "src/Services/Mail/ImapMailClient.php": 113,
